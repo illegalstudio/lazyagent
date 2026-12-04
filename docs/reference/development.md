@@ -7,7 +7,8 @@ sidebar:
 
 ## Requirements
 
-- **Go 1.25+** — the module targets a recent Go toolchain.
+- **Go 1.26.10+** — the minimum toolchain used by the release build.
+- **Wails CLI 3.0.0** — required for desktop bindings and Linux packaging. Install it with `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`.
 - **Node.js 18+** — required only for the desktop app frontend (Svelte 5 + Tailwind 4). The TUI and API build without it.
 - **macOS**, or **Linux with GTK3 + WebKitGTK 4.1 development libraries** — required for the desktop app. The TUI and HTTP API are otherwise cross-platform.
 
@@ -56,6 +57,8 @@ make dev
 ```bash
 go test ./...
 ```
+
+On Linux, use `go test -tags gtk3 ./...` to test against GTK3 and WebKitGTK 4.1.
 
 Every package with behavior under test (`internal/amp`, `claude`, `codex`, `core`, `grok`, `kimi`, `pi`, `api`, `search`, `limits`) has real fixture files that exercise parsers and provider behavior end to end. Keep the fixtures realistic — synthetic JSONL has a way of missing the edge cases that break in production.
 

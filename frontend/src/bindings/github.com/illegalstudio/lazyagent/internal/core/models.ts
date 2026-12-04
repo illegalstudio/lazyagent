@@ -5,10 +5,6 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
-import * as time$0 from "../../../../../time/models.js";
-
 /**
  * CloudStatus is safe for UI bindings: it contains no credential material.
  */
@@ -17,7 +13,7 @@ export class CloudStatus {
     "loading": boolean;
     "count": number;
     "error": string;
-    "updatedAt": time$0.Time;
+    "updatedAt": string;
     "showIdle": boolean;
 
     /** Creates a new CloudStatus instance. */
@@ -35,7 +31,7 @@ export class CloudStatus {
             this["error"] = "";
         }
         if (!("updatedAt" in $$source)) {
-            this["updatedAt"] = null;
+            this["updatedAt"] = "0001-01-01T00:00:00.000Z";
         }
         if (!("showIdle" in $$source)) {
             this["showIdle"] = false;

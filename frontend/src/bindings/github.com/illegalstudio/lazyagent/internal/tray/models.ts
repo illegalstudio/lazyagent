@@ -5,17 +5,13 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
-import * as time$0 from "../../../../../time/models.js";
-
 /**
  * ConversationItem is a conversation message for the detail view.
  */
 export class ConversationItem {
     "role": string;
     "text": string;
-    "timestamp": time$0.Time;
+    "timestamp": string;
 
     /** Creates a new ConversationItem instance. */
     constructor($$source: Partial<ConversationItem> = {}) {
@@ -26,7 +22,7 @@ export class ConversationItem {
             this["text"] = "";
         }
         if (!("timestamp" in $$source)) {
-            this["timestamp"] = null;
+            this["timestamp"] = "0001-01-01T00:00:00.000Z";
         }
 
         Object.assign(this, $$source);
@@ -91,7 +87,7 @@ export class SessionFull {
     "model": string;
     "gitBranch": string;
     "costUsd": number;
-    "lastActivity": time$0.Time;
+    "lastActivity": string;
     "totalMessages": number;
     "sparklineData": number[];
     "currentTool": string;
@@ -108,7 +104,7 @@ export class SessionFull {
     "userMessages": number;
     "assistantMessages": number;
     "lastFileWrite": string;
-    "lastFileWriteAt": time$0.Time;
+    "lastFileWriteAt": string;
     "recentTools": ToolItem[];
     "recentMessages": ConversationItem[];
     "desktopTitle"?: string;
@@ -157,7 +153,7 @@ export class SessionFull {
             this["costUsd"] = 0;
         }
         if (!("lastActivity" in $$source)) {
-            this["lastActivity"] = null;
+            this["lastActivity"] = "0001-01-01T00:00:00.000Z";
         }
         if (!("totalMessages" in $$source)) {
             this["totalMessages"] = 0;
@@ -208,7 +204,7 @@ export class SessionFull {
             this["lastFileWrite"] = "";
         }
         if (!("lastFileWriteAt" in $$source)) {
-            this["lastFileWriteAt"] = null;
+            this["lastFileWriteAt"] = "0001-01-01T00:00:00.000Z";
         }
         if (!("recentTools" in $$source)) {
             this["recentTools"] = [];
@@ -259,7 +255,7 @@ export class SessionItem {
     "model": string;
     "gitBranch": string;
     "costUsd": number;
-    "lastActivity": time$0.Time;
+    "lastActivity": string;
     "totalMessages": number;
     "sparklineData": number[];
     "currentTool": string;
@@ -306,7 +302,7 @@ export class SessionItem {
             this["costUsd"] = 0;
         }
         if (!("lastActivity" in $$source)) {
-            this["lastActivity"] = null;
+            this["lastActivity"] = "0001-01-01T00:00:00.000Z";
         }
         if (!("totalMessages" in $$source)) {
             this["totalMessages"] = 0;
@@ -392,7 +388,7 @@ export class Settings {
  */
 export class ToolItem {
     "name": string;
-    "timestamp": time$0.Time;
+    "timestamp": string;
     "ago": string;
 
     /** Creates a new ToolItem instance. */
@@ -401,7 +397,7 @@ export class ToolItem {
             this["name"] = "";
         }
         if (!("timestamp" in $$source)) {
-            this["timestamp"] = null;
+            this["timestamp"] = "0001-01-01T00:00:00.000Z";
         }
         if (!("ago" in $$source)) {
             this["ago"] = "";

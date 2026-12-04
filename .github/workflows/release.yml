@@ -219,10 +219,10 @@ jobs:
             libwebkit2gtk-4.1-dev \
             pkg-config \
             zstd
-          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-alpha.74
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
 
       - name: Test
-        run: go test ./...
+        run: go test -tags gtk3 ./...
 
       - name: Build Linux packages
         run: |

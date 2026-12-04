@@ -4,6 +4,12 @@
 VERSION ?= 0.0.0
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 GOARCH ?= $(shell go env GOARCH)
+DESKTOP_BUILD_TAGS := production
+ifeq ($(shell uname -s),Linux)
+DESKTOP_BUILD_TAGS := production,gtk3
+DESKTOP_DEV_FLAGS := -tags gtk3
+WAILS_BINDING_FLAGS := -f=-tags=gtk3
+endif
 LINUX_BINARY := dist/linux-desktop/lazyagent
 LINUX_LDFLAGS := -s -w \
 	-X github.com/illegalstudio/lazyagent/internal/version.Version=$(VERSION) \
@@ -18,7 +24,7 @@ all: build
 build: frontend
 	rm -rf internal/assets/dist/*
 	cp -r frontend/dist/. internal/assets/dist/
-	go build -tags production -o lazyagent .
+	go build -tags $(DESKTOP_BUILD_TAGS) -o lazyagent .
 
 # Build TUI only (no frontend or Wails needed)
 tui:
@@ -30,7 +36,7 @@ frontend: bindings
 
 # Generate Wails bindings
 bindings:
-	wails3 generate bindings -d frontend/src/bindings -ts .
+	wails3 generate bindings $(WAILS_BINDING_FLAGS) -d frontend/src/bindings -ts .
 
 # Install frontend dependencies
 install:
@@ -41,7 +47,7 @@ dev: bindings
 	cd frontend && npm run build
 	rm -rf internal/assets/dist/*
 	cp -r frontend/dist/. internal/assets/dist/
-	go run . --gui
+	go run $(DESKTOP_DEV_FLAGS) . --gui
 
 # Interactive release: propose next semver tag, then tag + push to origin.
 deploy:

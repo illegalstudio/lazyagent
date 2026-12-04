@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"runtime"
+	"time"
 
 	"github.com/illegalstudio/lazyagent/internal/assets"
 	"github.com/illegalstudio/lazyagent/internal/core"
@@ -79,7 +81,7 @@ func Run(demoMode bool, agentMode string) error {
 		AlwaysOnTop:     true,
 		Hidden:          true,
 		DisableResize:   false,
-		HideOnFocusLost: true,
+		HideOnFocusLost: runtime.GOOS != "darwin",
 		BackgroundType:  application.BackgroundTypeTranslucent,
 		Mac: application.MacWindow{
 			TitleBar: application.MacTitleBar{
@@ -91,6 +93,19 @@ func Run(demoMode bool, agentMode string) error {
 		},
 		URL: "/",
 	})
+	if runtime.GOOS == "darwin" {
+		panelWindow.OnWindowEvent(events.Common.WindowLostFocus, func(*application.WindowEvent) {
+			// AppKit can take focus away before delivering the status item click.
+			// Keep the panel visible long enough for that click to toggle it off.
+			time.AfterFunc(250*time.Millisecond, func() {
+				application.InvokeSync(func() {
+					if panelWindow.IsVisible() && !panelWindow.IsFocused() {
+						panelWindow.Hide()
+					}
+				})
+			})
+		})
+	}
 
 	// Detached window (normal window, hidden at startup)
 	detachedWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
@@ -139,7 +154,7 @@ func Run(demoMode bool, agentMode string) error {
 		if svc.IsDetached() {
 			svc.detachedWindow.Show().Focus()
 		} else {
-			panelWindow.Show()
+			tray.ShowWindow()
 		}
 	})
 	menu.Add("Refresh Now").OnClick(func(ctx *application.Context) {

@@ -25,7 +25,7 @@ contents:
   - src: ./LICENSE
     dst: /usr/share/doc/lazyagent/LICENSE
 
-# The pinned Wails alpha uses the GTK3 / WebKitGTK 4.1 ABI. Package names
+# The desktop build uses the GTK3 / WebKitGTK 4.1 ABI. Package names
 # differ by distribution even though the binary ABI is the same.
 depends:
   - libgtk-3-0
