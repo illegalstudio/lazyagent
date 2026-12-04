@@ -71,7 +71,8 @@ func Run(demoMode bool, agentMode string) error {
 	}
 	tray.SetTooltip(tooltip)
 
-	// Panel window attached to tray
+	// The attached panel can take keyboard focus on the current Space without
+	// activating Lazyagent or its detached desktop window.
 	panelWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:            "main",
 		Title:           "lazyagent",
@@ -90,6 +91,12 @@ func Run(demoMode bool, agentMode string) error {
 			},
 			Backdrop:    application.MacBackdropTranslucent,
 			WindowLevel: application.MacWindowLevelFloating,
+			WindowClass: application.MacWindowClassPanel,
+			PanelPreferences: application.MacPanelPreferences{
+				NonActivating: true,
+			},
+			CollectionBehavior: application.MacWindowCollectionBehaviorCanJoinAllSpaces |
+				application.MacWindowCollectionBehaviorFullScreenAuxiliary,
 		},
 		URL: "/",
 	})
@@ -118,6 +125,8 @@ func Run(demoMode bool, agentMode string) error {
 		BackgroundType: application.BackgroundTypeTranslucent,
 		Mac: application.MacWindow{
 			Backdrop: application.MacBackdropTranslucent,
+			CollectionBehavior: application.MacWindowCollectionBehaviorMoveToActiveSpace |
+				application.MacWindowCollectionBehaviorFullScreenPrimary,
 		},
 		URL: "/",
 	})
