@@ -209,34 +209,44 @@
               {/each}
             </div>
 
-            {#if report.Resets?.length}
-              <div class="mt-3 flex flex-col gap-1 border-t border-border/60 pt-2">
-                <div class="text-[10px] font-bold uppercase tracking-wide text-subtext">Resets</div>
-                {#each report.Resets as r}
-                  <div class="flex flex-col">
-                    <span class="truncate text-[11px] text-text" title={r.Label}>{r.Label}</span>
-                    <span
-                      class="truncate text-[10px] tabular-nums {r.Usable ? 'text-activity-writing' : 'text-subtext'}"
-                      title={r.ExpiresAbsolute ? `expires ${r.ExpiresAbsolute}` : r.NextAbsolute ? `next available ${r.NextAbsolute}` : r.Text}
-                    >{resetLine(r)}</span>
-                  </div>
-                {/each}
-              </div>
-            {/if}
+            {#if report.Resets?.length || report.Credits?.length}
+              <details class="group/more mt-3">
+                <summary class="w-fit cursor-pointer list-none rounded border border-border px-2 py-0.5 text-[11px] text-subtext hover:text-text focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                  <span class="group-open/more:hidden">More</span>
+                  <span class="hidden group-open/more:inline">Less</span>
+                  <span class="sr-only"> for {report.Provider}</span>
+                </summary>
 
-            {#if report.Credits?.length}
-              <div class="mt-3 flex flex-col gap-1 border-t border-border/60 pt-2">
-                <div class="text-[10px] font-bold uppercase tracking-wide text-subtext">Credits</div>
-                {#each report.Credits as c}
-                  <div class="flex items-baseline gap-2">
-                    <span class="shrink-0 text-[11px] text-text">{c.Label}</span>
-                    <span
-                      class="ml-auto truncate text-right text-[10px] tabular-nums {c.Enabled ? 'text-text' : 'text-subtext'}"
-                      title={c.Text}
-                    >{c.Text}</span>
+                {#if report.Resets?.length}
+                  <div class="mt-2 flex flex-col gap-1 border-t border-border/60 pt-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-subtext">Resets</div>
+                    {#each report.Resets as r}
+                      <div class="flex flex-col">
+                        <span class="truncate text-[11px] text-text" title={r.Label}>{r.Label}</span>
+                        <span
+                          class="truncate text-[10px] tabular-nums {r.Usable ? 'text-activity-writing' : 'text-subtext'}"
+                          title={r.ExpiresAbsolute ? `expires ${r.ExpiresAbsolute}` : r.NextAbsolute ? `next available ${r.NextAbsolute}` : r.Text}
+                        >{resetLine(r)}</span>
+                      </div>
+                    {/each}
                   </div>
-                {/each}
-              </div>
+                {/if}
+
+                {#if report.Credits?.length}
+                  <div class="mt-2 flex flex-col gap-1 border-t border-border/60 pt-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-subtext">Credits</div>
+                    {#each report.Credits as c}
+                      <div class="flex items-baseline gap-2">
+                        <span class="shrink-0 text-[11px] text-text">{c.Label}</span>
+                        <span
+                          class="ml-auto truncate text-right text-[10px] tabular-nums {c.Enabled ? 'text-text' : 'text-subtext'}"
+                          title={c.Text}
+                        >{c.Text}</span>
+                      </div>
+                    {/each}
+                  </div>
+                {/if}
+              </details>
             {/if}
           </div>
         {/each}
