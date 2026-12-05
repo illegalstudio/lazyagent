@@ -64,7 +64,12 @@ func Run(demoMode bool, agentMode string) error {
 
 	// System tray
 	tray := app.SystemTray.New()
-	configurePlatformTray(tray)
+	originalTrayIcon := configurePlatformTray(app, tray)
+	if originalTrayIcon != nil {
+		app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+			watchTrayStatus(app.Context(), svc.manager, tray, originalTrayIcon)
+		})
+	}
 	tooltip := "Lazyagent"
 	if version.Version != "dev" {
 		tooltip += " v" + version.Version

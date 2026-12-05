@@ -3,8 +3,9 @@
 package tray
 
 import (
+	"context"
+
 	"github.com/godbus/dbus/v5"
-	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 const (
@@ -33,7 +34,7 @@ func portalPrefersDark() (dark bool, ok bool) {
 	return colorSchemePrefersDark(value)
 }
 
-func watchLinuxColorScheme(tray *application.SystemTray) {
+func watchLinuxColorScheme(ctx context.Context, onChange func(bool)) {
 	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
 		return
@@ -49,17 +50,25 @@ func watchLinuxColorScheme(tray *application.SystemTray) {
 
 	signals := make(chan *dbus.Signal, 8)
 	conn.Signal(signals)
-	for sig := range signals {
-		if len(sig.Body) < 3 {
-			continue
-		}
-		ns, _ := sig.Body[0].(string)
-		key, _ := sig.Body[1].(string)
-		if ns != appearanceNS || key != colorSchemeKey {
-			continue
-		}
-		if dark, ok := colorSchemePrefersDark(sig.Body[2]); ok {
-			applyLinuxTrayIcon(tray, dark)
+	// 只通知配色变化, 由托盘刷新协程决定何时显示原图标.
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case sig, ok := <-signals:
+			if !ok {
+				return
+			}
+			if len(sig.Body) < 3 {
+				continue
+			}
+			ns, _ := sig.Body[0].(string)
+			key, _ := sig.Body[1].(string)
+			if ns == appearanceNS && key == colorSchemeKey {
+				if dark, ok := colorSchemePrefersDark(sig.Body[2]); ok {
+					onChange(dark)
+				}
+			}
 		}
 	}
 }

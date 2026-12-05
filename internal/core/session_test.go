@@ -57,6 +57,35 @@ func TestReload_PreservesUserSetNames(t *testing.T) {
 	}
 }
 
+func TestSessionActivityCounts(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	now := time.Now()
+	provider := fakeProvider{
+		sessions: []*model.Session{
+			{SessionID: "active", CWD: "/project", LastActivity: now, Status: model.StatusThinking},
+			{SessionID: "waiting", CWD: "/project", LastActivity: now, Status: model.StatusWaitingForUser},
+			{SessionID: "idle", CWD: "/project", LastActivity: now, Status: model.StatusIdle},
+			{SessionID: "expired", CWD: "/project", LastActivity: now.Add(-time.Hour)},
+			{SessionID: "excluded", CWD: "/excluded", LastActivity: now, Status: model.StatusThinking},
+		},
+	}
+	mgr := NewSessionManager(30, provider)
+	mgr.SetExcludeCWDSubstrings([]string{"/excluded"})
+	if waiting, active := mgr.SessionActivityCounts(); waiting != 0 || active != 0 {
+		t.Fatalf("empty counts = (%d, %d), want (0, 0)", waiting, active)
+	}
+	if err := mgr.Reload(); err != nil {
+		t.Fatal(err)
+	}
+
+	// 托盘仍应计入搜索和状态筛选隐藏的会话.
+	mgr.SetSearchQuery("no match")
+	mgr.SetActivityFilter(ActivityReading)
+	if waiting, active := mgr.SessionActivityCounts(); waiting != 2 || active != 1 {
+		t.Errorf("filtered counts = (%d, %d), want (2, 1)", waiting, active)
+	}
+}
+
 func TestFilterSessionsLocked_ExcludesCWDSubstrings(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 

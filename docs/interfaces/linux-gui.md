@@ -46,7 +46,9 @@ The cloud status bar reports background refreshes, count, and errors while local
 
 Lazyagent exposes a StatusNotifierItem tray icon. KDE Plasma, many panels, and Ubuntu's GNOME session support it directly. A vanilla GNOME Shell installation may require an AppIndicator/KStatusNotifierItem extension; without a tray host the background process can run without a visible icon.
 
-The icon follows the desktop portal's light/dark color-scheme preference. If the portal does not expose a preference, Lazyagent assumes a dark panel.
+The tray shows a fixed-size capsule for sessions in the current time window. Red on the left marks the active share. Green on the right marks sessions that are waiting for input or idle. The capsule stays the same size as the ratio changes. List search and activity filters do not affect the count.
+
+When there are no sessions, the tray shows the original Lazyagent icon. This icon follows the desktop portal's light/dark color-scheme preference. If the portal does not expose a preference, Lazyagent assumes a dark panel.
 
 ## Build packages locally
 

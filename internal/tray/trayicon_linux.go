@@ -3,24 +3,33 @@
 package tray
 
 import (
+	"sync/atomic"
+
+	"github.com/godbus/dbus/v5"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// configurePlatformTray sets the StatusNotifierItem title (Linux hover
-// text defaults to "Wails" when the label is empty) and a filled badge
-// that contrasts with the panel. Template icons do not invert on SNI.
-func configurePlatformTray(tray *application.SystemTray) {
-	tray.SetLabel("Lazyagent")
-	applyLinuxTrayIcon(tray, linuxPanelIsDark())
-	go watchLinuxColorScheme(tray)
-}
+const trayCanvasSize = 64
 
-func applyLinuxTrayIcon(tray *application.SystemTray, darkPanel bool) {
-	if darkPanel {
-		tray.SetIcon(trayIconLinuxDark)
-		return
+// configurePlatformTray 保留 Linux 原有的明暗图标, 并让状态刷新统一更新托盘.
+func configurePlatformTray(app *application.App, tray *application.SystemTray) func() []byte {
+	tray.SetLabel("Lazyagent")
+	var darkPanel atomic.Bool
+	darkPanel.Store(linuxPanelIsDark())
+	original := func() []byte {
+		if darkPanel.Load() {
+			return trayIconLinuxDark
+		}
+		return trayIconLinuxLight
 	}
-	tray.SetIcon(trayIconLinuxLight)
+	tray.SetIcon(original())
+
+	// Wails 无法在没有会话总线时初始化 StatusNotifierItem.
+	if _, err := dbus.SessionBus(); err != nil {
+		return nil
+	}
+	go watchLinuxColorScheme(app.Context(), darkPanel.Store)
+	return original
 }
 
 func linuxPanelIsDark() bool {
