@@ -32,6 +32,12 @@ Resume actions are available in normal and YOLO variants from session cards,
 the context menu, and session details. YOLO applies the agent-specific
 permissive flag. pi only exposes the normal action.
 
+Terminal actions start commands through an interactive `$SHELL` when it is
+a supported shell such as Bash, Zsh, or Fish. This loads shell startup settings,
+including PATH entries for tools installed with version managers such as NVM.
+Lazyagent opens a fresh GNOME Terminal window even after the terminal that
+started Lazyagent has closed.
+
 GUI editors are still launched directly from the configured `editor` command or `$VISUAL`.
 
 ## Cursor cloud agents

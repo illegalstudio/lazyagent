@@ -2,7 +2,11 @@
 
 package tray
 
-import "os/exec"
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+)
 
 type terminalPathLookup func(string) (string, error)
 
@@ -11,7 +15,28 @@ type terminalPathLookup func(string) (string, error)
 // respects the desktop's configured default; explicit fallbacks cover the
 // common terminals on distributions that do not ship it yet.
 func terminalCommand(term, cwd string, argv []string) []string {
+	if len(argv) > 0 {
+		shell := os.Getenv("SHELL")
+		if filepath.IsAbs(shell) {
+			if path, err := exec.LookPath(shell); err == nil {
+				argv = linuxTerminalShellArgv(path, argv)
+			}
+		}
+	}
 	return linuxTerminalCommand(term, cwd, argv, exec.LookPath)
+}
+
+// 交互式 Shell 会加载 NVM 等工具在启动配置中设置的 PATH.
+// 通过位置参数传递命令, 保留会话 ID 等参数中的空格和引号.
+func linuxTerminalShellArgv(shell string, argv []string) []string {
+	switch filepath.Base(shell) {
+	case "sh", "bash", "dash", "ksh", "mksh", "zsh":
+		return append([]string{shell, "-ic", `exec "$@"`, "lazyagent"}, argv...)
+	case "fish":
+		return append([]string{shell, "-ic", `exec $argv`, "--"}, argv...)
+	default:
+		return argv
+	}
 }
 
 func linuxTerminalCommand(term, cwd string, argv []string, lookup terminalPathLookup) []string {
