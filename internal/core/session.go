@@ -658,6 +658,20 @@ func (m *SessionManager) QuerySessions(search string, filter ActivityKind) []*mo
 	return m.filterSessionsLocked(search, filter)
 }
 
+// SessionActivityCounts 在同一份会话快照中计数, 忽略列表搜索和活动筛选.
+func (m *SessionManager) SessionActivityCounts() (waiting, active int) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	for _, session := range m.filterSessionsLocked("", "") {
+		if IsActiveActivity(m.tracker.Get(session.SessionID)) {
+			active++
+		} else {
+			waiting++
+		}
+	}
+	return waiting, active
+}
+
 // excludedByCWD reports whether cwd matches any of patterns, using
 // case-sensitive substring containment (strings.Contains). An empty-string
 // pattern never matches anything (otherwise it would match every CWD).

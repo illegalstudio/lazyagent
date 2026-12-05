@@ -11,6 +11,8 @@ lazyagent --gui
 
 The GUI process detaches from your terminal — the shell returns immediately and the app lives in your menu bar. In its default attached mode there's no Dock icon (it's registered as a macOS *accessory* app). Click the tray icon to toggle the panel.
 
+The menu bar shows a fixed-size capsule for sessions in the current time window. Red on the left marks the active share. Green on the right marks sessions that are waiting for input or idle. List search and activity filters do not affect the count. With no sessions, the menu bar shows the original Lazyagent glyph in the system's light or dark appearance.
+
 ![lazyagent macOS desktop app](../../assets/gui-dashboard-2026-08.png)
 
 ## Installing and launching the app
