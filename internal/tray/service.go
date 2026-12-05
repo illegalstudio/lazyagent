@@ -461,10 +461,7 @@ func launchCommandInTerminal(argv []string, cwd string) {
 	if len(full) == 0 {
 		return
 	}
-	c := exec.Command(full[0], full[1:]...)
-	c.Stdin = nil
-	c.Stdout = nil
-	c.Stderr = nil
+	c := terminalProcess(full)
 	if err := c.Start(); err != nil {
 		return
 	}
