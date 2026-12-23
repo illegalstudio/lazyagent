@@ -64,6 +64,41 @@ func TestIndexSearch(t *testing.T) {
 	}
 }
 
+func TestSearchGroupsEveryMatch(t *testing.T) {
+	idx, err := openIndex(filepath.Join(t.TempDir(), "search.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer idx.close()
+
+	// One chat with many short messages outranks a few chats that mention the term once.
+	for id, n := range map[string]int{"chatty": 200, "quiet1": 1, "quiet2": 1} {
+		src := sourceState{Agent: "codex", ID: id}
+		text := "parser bug"
+		if n == 1 {
+			text = "we should look at the parser again some other day"
+		}
+		chunks := make([]chunk, n)
+		for i := range chunks {
+			chunks[i] = chunk{Source: src, SessionID: id, Text: text}
+		}
+		if err := idx.replaceSource(src, chunks); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	results, err := idx.search("parser", []string{"codex"}, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 3 {
+		t.Fatalf("chats = %d, want 3", len(results))
+	}
+	if r := results[0]; r.SessionID != "chatty" || r.Matches != 200 || len(r.Snippets) != 2 {
+		t.Fatalf("first = %s, matches %d, snippets %d; want chatty, 200, 2", r.SessionID, r.Matches, len(r.Snippets))
+	}
+}
+
 func TestMakeSnippetHighlightsMatch(t *testing.T) {
 	snippet := makeSnippet("The cache layer has a subtle race condition.", []string{"race"}, 80)
 	if !strings.Contains(snippet, "race") {

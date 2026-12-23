@@ -2,6 +2,7 @@ package search
 
 import (
 	"fmt"
+	"iter"
 	"os"
 	"path/filepath"
 	"sort"
@@ -37,10 +38,10 @@ var (
 	styleQuote     = lipgloss.NewStyle().Foreground(chatops.ColBorderDim)
 )
 
-func groupHits(hits []hit, snippetsPerSession int) []sessionResult {
+func groupHits(hits iter.Seq[hit], snippetsPerSession int) []sessionResult {
 	bySession := make(map[string]*sessionResult)
 	var order []string
-	for _, h := range hits {
+	for h := range hits {
 		key := h.Agent + "\x00" + h.SessionID
 		r, ok := bySession[key]
 		if !ok {

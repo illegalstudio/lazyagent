@@ -194,25 +194,23 @@ func (i *index) pruneMissing(agent string, seen map[string]struct{}) error {
 	return nil
 }
 
-func (i *index) search(query string, agents []string, limit int) ([]hit, error) {
+func (i *index) search(query string, agents []string, snippets int) ([]sessionResult, error) {
 	match := ftsQuery(query)
 	if match == "" {
 		return nil, nil
 	}
 	placeholders := make([]string, len(agents))
-	args := make([]any, 0, len(agents)+2)
+	args := make([]any, 0, len(agents)+1)
 	args = append(args, match)
 	for idx, agent := range agents {
 		placeholders[idx] = "?"
 		args = append(args, agent)
 	}
-	args = append(args, limit)
 	rows, err := i.db.Query(
 		`SELECT agent, session_id, cwd, name, role, ts, text, bm25(chunks) AS rank
 		 FROM chunks
 		 WHERE chunks MATCH ? AND agent IN (`+strings.Join(placeholders, ",")+`)
-		 ORDER BY rank
-		 LIMIT ?`,
+		 ORDER BY rank`,
 		args...,
 	)
 	if err != nil {
@@ -220,17 +218,25 @@ func (i *index) search(query string, agents []string, limit int) ([]hit, error) 
 	}
 	defer rows.Close()
 
-	var hits []hit
-	for rows.Next() {
-		var h hit
-		var ts string
-		if err := rows.Scan(&h.Agent, &h.SessionID, &h.CWD, &h.Name, &h.Role, &ts, &h.Text, &h.Rank); err != nil {
-			return nil, err
+	// Group while reading, so memory holds the snippets and not every match.
+	var scanErr error
+	results := groupHits(func(yield func(hit) bool) {
+		for rows.Next() {
+			var h hit
+			var ts string
+			if scanErr = rows.Scan(&h.Agent, &h.SessionID, &h.CWD, &h.Name, &h.Role, &ts, &h.Text, &h.Rank); scanErr != nil {
+				return
+			}
+			h.Timestamp, _ = time.Parse(time.RFC3339Nano, ts)
+			if !yield(h) {
+				return
+			}
 		}
-		h.Timestamp, _ = time.Parse(time.RFC3339Nano, ts)
-		hits = append(hits, h)
+	}, snippets)
+	if scanErr != nil {
+		return nil, scanErr
 	}
-	return hits, rows.Err()
+	return results, rows.Err()
 }
 
 func normalizeText(s string) string {
