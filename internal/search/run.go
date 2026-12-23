@@ -98,12 +98,11 @@ Flags:
 		fmt.Fprintf(os.Stderr, "Warning: %v\n", warning)
 	}
 
-	hits, err := idx.search(query, agents, opts.limit*opts.snippets*4)
+	results, err := idx.search(query, agents, opts.snippets)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: search index: %v\n", err)
 		return 1
 	}
-	results := groupHits(slices.Values(hits), opts.snippets)
 	if len(results) > opts.limit {
 		results = results[:opts.limit]
 	}
