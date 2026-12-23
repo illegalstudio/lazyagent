@@ -103,7 +103,7 @@ Flags:
 		fmt.Fprintf(os.Stderr, "Error: search index: %v\n", err)
 		return 1
 	}
-	results := groupHits(hits, opts.snippets)
+	results := groupHits(slices.Values(hits), opts.snippets)
 	if len(results) > opts.limit {
 		results = results[:opts.limit]
 	}
