@@ -25,3 +25,16 @@ func TestHighlightWhenLowercaseIsLonger(t *testing.T) {
 		}
 	}
 }
+
+func TestHighlightWhenLowercaseIsShorter(t *testing.T) {
+	bracketHighlights(t)
+	for _, tc := range []struct{ text, query, want string }{
+		{"İİ", "parser", "İİ"},
+		{"İstanbul parser", "parser", "İstanbul [parser]"},
+		{"\u212Aelvin scale", "kelvin", "[\u212Aelvin] scale"}, // U+212A KELVIN SIGN
+	} {
+		if got := highlight(tc.text, searchTerms(tc.query)); got != tc.want {
+			t.Errorf("highlight(%q, %q) = %q, want %q", tc.text, tc.query, got, tc.want)
+		}
+	}
+}
