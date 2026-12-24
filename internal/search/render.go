@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/illegalstudio/lazyagent/internal/chatops"
@@ -337,15 +339,11 @@ func highlight(text string, terms []string) string {
 	}
 	var out strings.Builder
 	i := 0
-	lower := strings.ToLower(text)
 	for i < len(text) {
 		matchStart, matchEnd := -1, -1
 		for _, term := range terms {
-			if term == "" {
-				continue
-			}
-			if strings.HasPrefix(lower[i:], strings.ToLower(term)) {
-				matchStart, matchEnd = i, i+len(term)
+			if n := foldPrefixLen(text[i:], term); n > 0 {
+				matchStart, matchEnd = i, i+n
 				break
 			}
 		}
@@ -358,4 +356,19 @@ func highlight(text string, terms []string) string {
 		i++
 	}
 	return out.String()
+}
+
+// foldPrefixLen returns how many bytes at the start of text match term ignoring
+// case, or -1. Lowercasing can change a rune's byte length, so offsets into a
+// lowercased copy of text cannot be used to slice text.
+func foldPrefixLen(text, term string) int {
+	n := 0
+	for _, want := range term {
+		r, size := utf8.DecodeRuneInString(text[n:])
+		if size == 0 || unicode.ToLower(r) != unicode.ToLower(want) {
+			return -1
+		}
+		n += size
+	}
+	return n
 }
